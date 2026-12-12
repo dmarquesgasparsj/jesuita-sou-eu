@@ -1,4 +1,4 @@
-const VERSION = '20261212-v19';
+const VERSION = '20261212-v20';
 const CACHE_PREFIX = 'jesuita-sou-eu-';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 let requiredAssets;

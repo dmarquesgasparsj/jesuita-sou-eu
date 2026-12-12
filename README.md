@@ -1,8 +1,14 @@
 # O jesuíta sou eu
 
-## Privacidade e utilização no stand — 0.9.6
+## Privacidade e utilização no stand — 0.10.0
 
-[Usar a aplicação](https://dmarquesgasparsj.github.io/jesuita-sou-eu/) · [Abrir o stand](https://dmarquesgasparsj.github.io/jesuita-sou-eu/?stand=1#experiencia) · [Novidades e atualização](RELEASE-0.9.6.md) · [Revisão de privacidade e testes](REVISAO-0.9.6.md)
+[Usar a aplicação](https://dmarquesgasparsj.github.io/jesuita-sou-eu/) · [Abrir o stand](https://dmarquesgasparsj.github.io/jesuita-sou-eu/?stand=1#experiencia) · [Novidades e atualização](RELEASE-0.10.0.md) · [Revisão de privacidade de 0.9.6](REVISAO-0.9.6.md)
+
+Em **Preparar o stand → Abrir modo stand**, cria uma palavra-passe de pelo menos 10 caracteres antes de entregar o tablet. O endereço com `?stand=1` abre a configuração. A proteção é local e permanece ativa quando reabres o site no mesmo perfil. Após um recarregamento, abre a administração com a palavra-passe para retomar ou sair. Não há recuperação. Evita guardar a palavra-passe no navegador partilhado.
+
+**Administração** mostra o total de comparações concluídas com a câmara no stand. Fechar o painel remove o valor do ecrã. O total fica cifrado neste navegador com AES-GCM e uma chave derivada da palavra-passe por PBKDF2-SHA-256 (600 000 iterações). O registo local contém apenas o estado do stand, o sal aleatório, o vetor de inicialização e o total cifrado autenticado. A chave em uso fica na memória da página. A aplicação não guarda tentativas, identificadores, horas, resultados ou imagens de visitantes. A reposição do total exige confirmação.
+
+O enquadramento em tempo real sugere correções de luz, posição e distância. Usa o mesmo recorte da câmara, com inversão horizontal na pré-visualização frontal. A deteção usa uma imagem temporária pequena, sem calcular descritores durante a orientação. A fotografia só é tirada por ação do visitante.
 
 «Explorar sem fotografia» abre a galeria sem pedir acesso à câmara. Para fotografar, abre a aplicação diretamente no navegador. Numa página incorporada, os controlos de fotografia ficam indisponíveis e aparece uma ligação para abrir a aplicação à parte.
 
@@ -10,7 +16,7 @@ A imagem e os dados da comparação são tratados no aparelho. A aplicação red
 
 O modo normal permite JPEG, PNG e WebP com até 25 MiB, 64 milhões de píxeis e 16 384 píxeis por lado. Uma fotografia HEIC deverá ser convertida para JPEG ou substituída por uma captura direta. O modo stand desativa o seletor de ficheiros. Serve para facilitar a utilização partilhada. Para impedir que visitantes saiam da página ou acedam a outras aplicações, usa o modo de aplicação única do dispositivo.
 
-O navegador descarrega os recursos públicos do alojamento e guarda-os para uso offline. A preferência de cor é guardada localmente. As ligações externas para créditos e biografias abrem apenas por opção do visitante. A versão Windows comunica ainda com o seu serviço local para manter a janela ativa.
+O navegador descarrega os recursos públicos do alojamento e guarda-os para uso offline. A preferência de cor é guardada localmente. No modo normal, as ligações externas para créditos e biografias abrem por opção do visitante. No stand, ficam disponíveis as biografias e os créditos locais. A versão Windows comunica ainda com o seu serviço local para manter a janela ativa.
 
 Para verificar a preparação, abre «Preparar o stand», confirma a versão e testa primeiro um retrato da galeria. Desliga a rede, recarrega a página e testa a câmara. Repete após bloquear e desbloquear o ecrã. Confirma que a câmara se desliga ao cancelar, abrir a galeria ou mudar de aplicação.
 
@@ -40,11 +46,11 @@ Os cinco novos nomes são João Soan de Gotō, Diogo Kisai, Julião Nakaura, Seb
 
 ## Descarregar a aplicação
 
-- [Instalador para Windows 10/11 x64 (.exe)](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases/download/v0.9.6/O-jesuita-sou-eu-Setup-0.9.6.exe)
+- [Instalador para Windows 10/11 x64 (.exe)](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases/download/v0.10.0/O-jesuita-sou-eu-Setup-0.10.0.exe)
 - [APK Android 0.6.0, galeria anterior de 30 figuras](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases/download/v0.6.0/O-jesuita-sou-eu-Android-0.6.0.apk)
 - [Versões publicadas e instruções de instalação](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases)
 
-A aplicação web e o instalador Windows 0.9.6 incluem as 45 figuras e os modelos para funcionamento sem Internet. O APK 0.6.0 mantém 30 figuras. No Android, instala a PWA para utilizar a galeria atual. A atualização direta do APK exige a chave de assinatura original, que não foi recuperada neste ambiente; não foi gerada uma chave substituta. A versão Windows usa o Edge ou o Chrome instalado no computador e ainda não tem certificado comercial de editor. O APK tem assinatura própria do projeto. A instalação e a câmara devem ser ensaiadas nos aparelhos reais.
+A aplicação web e o instalador Windows 0.10.0 incluem as 45 figuras e os modelos para funcionamento sem Internet. O APK 0.6.0 mantém 30 figuras. No Android, instala a PWA para utilizar a galeria atual. A atualização direta do APK exige a chave de assinatura original, que não foi recuperada neste ambiente; não foi gerada uma chave substituta. A versão Windows usa o Edge ou o Chrome instalado no computador e ainda não tem certificado comercial de editor. O APK tem assinatura própria do projeto. A instalação e a câmara devem ser ensaiadas nos aparelhos reais.
 
 ## Instalar e publicar no GitHub
 
@@ -116,7 +122,8 @@ Quando a janela não expõe a câmara, a política da página a bloqueia ou a au
 5. Desligar Wi-Fi e dados móveis, recarregar o site e repetir.
 6. Bloquear e desbloquear o ecrã; voltar a abrir a câmara.
 7. Fazer várias dezenas de utilizações seguidas, com boa iluminação.
-8. Manter o tablet alimentado e verificar novamente antes do evento.
+8. Ativar o stand e confirmar que **Administração** pede a palavra-passe. Se fizeste testes já no stand, verifica o total e repõe a zero antes de receber as pessoas.
+9. Manter o tablet alimentado e verificar novamente antes do evento. No final, registar o total de cada aparelho antes de limpar os dados do site.
 
 A primeira abertura precisa de Internet para obter os recursos. Adicionar ao ecrã principal não substitui esta preparação.
 
@@ -138,7 +145,7 @@ A biblioteca face-api.js 0.22.2 e os modelos são do projeto de Vincent Mühler 
 
 A inferência de referência pode ser repetida com `scripts/portrait-inference.cjs` e `scripts/prepare-gallery.cjs`; estes utilitários precisam de `sharp` num ambiente de desenvolvimento. O site publicado não precisa dessa dependência.
 
-Não há recolha de fotografias, nomes, contactos ou analítica de visitantes.
+O contador funciona localmente, sem envio de dados de participação. O teste do stand verifica a proteção ao reabrir, as permissões de administração, a contagem em dois separadores, a limpeza dos dados visíveis e as orientações de enquadramento.
 
 ## Galeria 0.7.0
 

@@ -34,14 +34,15 @@ async function main() {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'IDs HTML únicos.');
   const app = fs.readFileSync(path.join(dist, 'app.js'), 'utf8');
-  for (const match of app.matchAll(/\$\('([^']+)'\)/g)) assert(ids.includes(match[1]), 'Falta elemento ' + match[1]);
+  const controls = fs.readFileSync(path.join(dist, 'stand-controls.js'), 'utf8');
+  for (const match of (app + controls).matchAll(/\$\('([^']+)'\)/g)) assert(ids.includes(match[1]), 'Falta elemento ' + match[1]);
   for (const m of html.matchAll(/(?:src|href)="\.\/([^"#]+)"/g)) assert(fs.existsSync(path.join(dist, m[1])), 'Falta recurso HTML: ' + m[1]);
   const manifest = JSON.parse(fs.readFileSync(path.join(dist, 'offline-assets.json'), 'utf8'));
   const cached = new Set(manifest.assets);
   function walk(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.relative(dist, path.join(dir, e.name)).replaceAll(path.sep, '/')]); }
   for (const file of walk(dist)) if (file !== 'sw.js') assert(cached.has(file), 'Falta no modo offline: ' + file);
   for (const file of manifest.assets) assert(fs.existsSync(path.join(dist, file)), 'Recurso offline inexistente: ' + file);
-  for (const file of ['app.js', 'appearance.js', 'camera-access.js', 'face-engine.js', 'face-tone.js', 'matching.js', 'i18n.js', 'translations.js', 'photo-gallery.js', 'sw.js']) execFileSync(process.execPath, ['--check', path.join(dist, file)], { stdio: 'pipe' });
+  for (const file of ['app.js', 'appearance.js', 'camera-access.js', 'face-engine.js', 'face-tone.js', 'matching.js', 'i18n.js', 'translations.js', 'photo-gallery.js', 'framing.js', 'stand-controls.js', 'stand-vault.js', 'sw.js']) execFileSync(process.execPath, ['--check', path.join(dist, file)], { stdio: 'pipe' });
   assert(!/Math\.random|localStorage|sessionStorage|indexedDB|sendBeacon/.test(app), 'A aplicação não deve gerar resultados aleatórios nem persistir fotografias.');
   assert(!/toDataURL|toBlob|result-selfie|photo-preview/.test(app), 'Não criar cópias da fotografia para apresentação.');
   assert(!/fetch\([^)]*method\s*:\s*['"]POST/.test(app));

@@ -2,13 +2,21 @@
 
 ## Atualizar antes de um evento
 
-Abre a [aplicação](https://dmarquesgasparsj.github.io/jesuita-sou-eu/) com Internet e deixa terminar a preparação. Fecha os separadores da aplicação, abre-a de novo e confirma **v0.9.6** em «Preparar o stand». Testa a demonstração e a câmara com a rede desligada. No Windows, se usares o programa instalado, instala a nova versão e fecha a anterior antes de a abrir.
+Abre a [aplicação](https://dmarquesgasparsj.github.io/jesuita-sou-eu/) com Internet e deixa terminar a preparação. Fecha os separadores da aplicação, abre-a de novo e confirma **v0.10.0** em «Preparar o stand». Testa a demonstração e a câmara com a rede desligada. No Windows, se usares o programa instalado, instala a nova versão e fecha a anterior antes de a abrir.
+
+## Proteger o tablet e consultar o contador
+
+Depois do teste, abre **Preparar o stand → Abrir modo stand**. Cria uma palavra-passe com pelo menos 10 caracteres no primeiro uso e guarda-a fora do aparelho. Não há recuperação. Ativa também o modo quiosque do sistema se precisares de impedir a saída do navegador. O ecrã inteiro por si só permite sair do navegador.
+
+Em **Administração**, a palavra-passe dá acesso ao total, à reposição a zero e à saída do stand. Ao reabrir a aplicação protegida, usa a mesma palavra-passe e escolhe **Voltar ao stand**. Antes de entregar o aparelho, confirma que o painel de administração está fechado.
+
+Usa o mesmo aparelho, instalação e perfil de navegador durante todo o evento. O total cifrado é local. Mudar de perfil ou abrir outro aparelho dá acesso a uma contagem independente. Limpar os dados do site apaga a configuração e o total. Consulta as [instruções completas](RELEASE-0.10.0.md).
 
 ## Ficheiros de instalação
 
-A aplicação web e o instalador Windows 0.9.6 têm 45 figuras. O APK Android 0.6.0 mantém 30 figuras e a atualização direta exige a chave original. No Android, instala a PWA para usar a galeria atual.
+A aplicação web e o instalador Windows 0.10.0 têm 45 figuras. O APK Android 0.6.0 mantém 30 figuras e a atualização direta exige a chave original. No Android, instala a PWA para usar a galeria atual.
 
-- `O-jesuita-sou-eu-Setup-0.9.6.exe`: instalador para Windows 10/11, 64 bits. Executa-o e segue os passos. Cria atalhos e uma opção de desinstalação. Precisa de Edge ou Chrome instalado; a comparação corre no computador.
+- `O-jesuita-sou-eu-Setup-0.10.0.exe`: instalador para Windows 10/11, 64 bits. Executa-o e segue os passos. Cria atalhos e uma opção de desinstalação. Precisa de Edge ou Chrome instalado; a comparação corre no computador.
 - `O-jesuita-sou-eu-Android-0.6.0.apk`: aplicação para Android 6 ou superior com WebView atualizado. Abre o APK no Android e autoriza a instalação a partir da aplicação que o descarregou, quando o sistema o pedir. A autorização da câmara é pedida quando tocas no botão da fotografia.
 
 O instalador Windows não possui certificado comercial de assinatura. O APK tem assinatura própria do projeto; não é uma publicação na Play Store. Os pacotes ainda precisam de ensaio real da câmara nos aparelhos. O código de compilação e as notas de assinatura estão em [native/README.md](native/README.md).

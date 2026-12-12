@@ -183,3 +183,32 @@ img[data-fit="contain"]{object-fit:contain}
   html{scroll-behavior:auto}
   .saint-card:hover img,.primary-button:hover:not(:disabled){transform:none}
 }
+
+/* Live preview and stand administration */
+.photo-gallery details.photo-credits{padding-top:6px;max-width:100%;overflow-wrap:anywhere}
+.photo-gallery details.photo-credits summary{cursor:pointer;min-height:36px;line-height:36px;text-decoration:underline}
+.face-guide .guide-oval{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);height:65%;width:auto;max-width:84%;aspect-ratio:.77;border:2px solid #fff9e3;box-shadow:0 0 0 140vmax var(--camera-shade),0 0 0 1px #0005}
+.face-guide>span{position:absolute;bottom:5%;max-width:94%;padding:7px 14px;font-weight:600;line-height:1.35;background:#11201eeb;text-align:center;text-wrap:balance}
+.face-guide[data-hint="frameReady"] .guide-oval{border:3px solid #92fed2}
+.face-guide[data-hint="frameReady"]>span{background:#e2fff0;color:#153729}
+.face-guide[data-hint="frameReady"]>span::before{content:'✓';margin-right:.45em}
+#stand-lock{display:inline-flex;align-self:center;vertical-align:middle;margin-right:.25em}
+#full-screen{border:1px solid var(--button-border);border-radius:1.5em;color:var(--ink);background:var(--white);font-size:.8125rem;font-weight:600;letter-spacing:normal;padding:5px 12px;min-height:36px}
+#access-dialog{width:min(440px,calc(100% - 28px));overflow-wrap:anywhere}
+#access-dialog h2{font-size:clamp(1.7rem,5vw,2.25rem);line-height:1.1}
+#access-dialog p:not(.eyebrow){font-size:.9375rem;line-height:1.5;margin:12px 0 18px}
+#access-dialog label{display:block;color:var(--ink);font-weight:600;font-size:.875rem;line-height:1.4;margin:13px 0 6px}
+#access-dialog input{width:100%;border:1px solid var(--button-border);border-radius:8px;color:var(--ink);background:var(--white);font-size:1rem;padding:10px 12px;min-height:46px}
+#access-dialog input:focus{outline:2px solid var(--ink);outline-offset:1px}
+#access-dialog .primary-button{margin-top:20px}
+#access-dialog .secondary-button,#stand-mode-link{min-height:48px}
+#access-error,#admin-warning,#zero-yes{color:#982f20;font-weight:600}
+.stand-total{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:22px;border-radius:10px;background:var(--summary-bg);padding:18px 20px;font-size:.9375rem;font-weight:600}
+.stand-total strong{font:2.4rem/1 var(--serif);font-variant-numeric:tabular-nums}
+#admin-open,#admin-zero{display:inline-flex;align-items:center;min-height:44px;margin-top:12px}
+#zero-confirm{border-top:1px solid var(--line);margin-top:8px;padding:8px 0}
+#zero-confirm .quiet-button{margin-right:8px;min-height:44px}
+@media(max-width:410px){
+  #access-dialog{padding:28px 20px}
+  [data-stand] .station-topline:has(#full-screen:not([hidden])) #station-step{display:none}
+}

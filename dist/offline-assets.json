@@ -1,5 +1,5 @@
 {
-  "version": "20261212-v19",
+  "version": "20261212-v20",
   "assets": [
     "app.js",
     "appearance.js",
@@ -115,6 +115,7 @@
     "camera-access.js",
     "face-engine.js",
     "face-tone.js",
+    "framing.js",
     "gallery-safety.js",
     "gallery.json",
     "i18n.js",
@@ -134,6 +135,8 @@
     "photo-gallery.js",
     "photo-input.js",
     "saints-text.json",
+    "stand-controls.js",
+    "stand-vault.js",
     "style.css",
     "translations.js",
     "vendor/TENSORFLOW-LICENSE.txt",

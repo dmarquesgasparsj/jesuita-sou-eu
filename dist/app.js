@@ -1,3 +1,5 @@
+import { mountStand } from './stand-controls.js';
+import { cameraCrop, startFraming } from './framing.js';
 import { checkedPhoto } from './photo-input.js';
 import { validGalleryMedia } from './gallery-safety.js';
 import { initAppearance } from './appearance.js';
@@ -9,14 +11,14 @@ import { detectFacesForComparison, minimumFaceSize, warmFaceModels } from './fac
 import { cameraSupportError, cameraErrorKey, requestCameraStream, playCameraVideo } from './camera-access.js';
 
 const $ = id => document.getElementById(id);
-const standMode = new URL(location.href).searchParams.get('stand') === '1';
+let standMode = false, resetDelay = 90000;
+const standRequested = new URL(location.href).searchParams.get('stand') === '1';
 const embedded = window.self !== window.top;
 const standMessage = key => standMode && ['cameraPermissionError','cameraMissingError','cameraOpenError','cameraContextError'].includes(key) ? 'standCameraHelp' : key;
-const resetDelay = standMode ? 45000 : 90000;
 const state = { analysisActive: false,  gallery: [], texts: {}, resultMatches: null, biographyId: null, biographyPhoto: 0, photos: {}, stream: null, phase: 'welcome', front: true, enginePromise: null, fallbackPromise: null, engineReady: false, registrationPromise: null, offlineReady: false, cameraTested: false, busy: false, operation: 0, resetTimer: null };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const escape = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sourceLink = (url, label, className = 'source-link') => `<a class="${className}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`;
+const sourceLink = (url, label, className = 'source-link') => standMode ? '' : `<a class="${className}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`;
 
 class ExperienceError extends Error {
   constructor(key) { super(key); this.translationKey = key; }
@@ -50,7 +52,17 @@ function showDialog(id) { const dialog = $(id); if (typeof dialog.showModal === 
 function closeDialog(id) { const dialog = $(id); if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); }
 function setBusy(busy) { state.busy = busy || state.analysisActive; ['camera-start','capture','retry','upload-button','camera-flip','demo-test'].forEach(id => $(id).disabled = state.busy); }
 function setProcessing(on, key = 'findingLookalike') { $('processing-cover').hidden = !on; setStatus('processing-label', key); }
+function showHint(key) {
+  $('face-guide').dataset.hint = key;
+  setStatus('frame-hint', key);
+}
+function stopGuidance() {
+  state.stopFraming?.();
+  state.stopFraming = null;
+  showHint('faceGuide');
+}
 function stopStream() {
+  stopGuidance();
   clearTimeout(state.cameraIdleTimer);
   if (state.stream) {
     state.stream.getTracks().forEach(track => track.stop());
@@ -89,7 +101,7 @@ function renderBiography(id) {
   $('biography-content').innerHTML = `<div class="biography-photos"></div><div class="biography-text"><p class="eyebrow">${escape(p.theme)}</p><h2>${escape(p.name)}</h2><p class="life-dates">${escape(p.dates)} · ${escape(jesuitTitle(p))}</p>${biographyHtml(p)}<div class="question-card"><span>${escape(t('conversationQuestion'))}</span><p>${escape(p.question)}</p></div>${sourceLink(p.biographyUrl, t('knowStory'))}</div>`;
   biographyGallery?.destroy();
   biographyGallery = mountPhotoGallery($('biography-content').querySelector('.biography-photos'), photos, { previous: t('previousPhoto'), next: t('nextPhoto'), enlarge: t('enlargePhoto'), gallery: t('photoGallery', { name: p.name }), counter: (index, total) => t('photoCounter', { index, total }), credit: t('photoCredit'), source: t('sourceCredits') }, {
-    index: state.biographyPhoto,
+    index: state.biographyPhoto, external: !standMode,
     onChange: index => { state.biographyPhoto = index; },
     onEnlarge: photo => {
       $('photo-content').innerHTML = `<img src="${escape(photo.image)}" alt="${escape(photo.caption)}"><p>${escape(photo.caption)}</p>`;
@@ -170,6 +182,7 @@ function updateCameraLink() {
   $('camera-link').value = url.href; $('camera-open-separate').href = url.href;
 }
 function showCameraHelp(key) {
+  if (standMode) return;
   $('camera-help').hidden = false; updateCameraLink();
   $('camera-help-status').hidden = !embedded && $('station-message').dataset.i18n === key;
   setStatus('camera-help-status', embedded ? 'openDirect' : standMessage(key) || 'cameraHelp');
@@ -190,7 +203,7 @@ function cameraView(on) {
 }
 
 async function startCamera() {
-  if (state.busy || document.hidden || embedded) return;
+  if (state.busy || document.hidden || embedded || !stand.canCapture()) return;
   clearTimeout(state.resetTimer);
   const issue = standMessage(cameraSupportError(window, document, navigator));
   if (issue) { message(issue, true); showCameraHelp(issue); return; }
@@ -205,7 +218,9 @@ async function startCamera() {
     cameraView(true);
     await playCameraVideo(video, stream);
     if (op !== state.operation) { stream.getTracks().forEach(track => track.stop()); return; }
-    video.classList.toggle('rear-camera', !state.front);
+    const facing = stream.getVideoTracks?.()[0]?.getSettings?.().facingMode;
+    const mirrored = facing ? facing === 'user' : state.front;
+    video.classList.toggle('rear-camera', !mirrored);
     state.phase = 'camera'; cameraView(true);
     state.cameraIdleTimer = setTimeout(() => { resetExperience(false); message('cameraPaused'); }, resetDelay);
     stream.getTracks().forEach(track => track.addEventListener?.('ended', () => {
@@ -214,8 +229,15 @@ async function startCamera() {
     $('photo-station').scrollIntoView({ block: 'nearest', behavior: 'instant' });
     setStatus('camera-status', 'cameraOpened');
     message('cameraInstructions');
-    // Warm the local model while the visitor frames the photograph.
-    ensureEngine().catch(() => {});
+    // Guidance is advisory. A slow or unavailable detector never blocks capture.
+    const current = () => op === state.operation && state.stream === stream && !document.hidden;
+    ensureEngine().then(() => {
+      if (!current()) return;
+      state.stopFraming = startFraming({
+        video, frame: $('viewfinder'), faceapi: window.faceapi, mirrored,
+        onHint: key => { if (current()) showHint(key); }
+      });
+    }).catch(() => {});
   } catch (error) {
     if (op === state.operation) {
       stopStream(); cameraView(false); state.phase = 'welcome';
@@ -233,9 +255,8 @@ function drawSource(source, maxSize = 640) {
   let sx = 0, sy = 0, sw = w, sh = h;
   // Match the visible camera frame instead of photographing hidden margins.
   if (source === $('camera')) {
-    const frame = $('viewfinder'); const ratio = frame.clientWidth / frame.clientHeight;
-    if (w / h > ratio) { sw = h * ratio; sx = (w - sw) / 2; }
-    else { sh = w / ratio; sy = (h - sh) / 2; }
+    const frame = $('viewfinder');
+    [sx, sy, sw, sh] = cameraCrop(w, h, frame.clientWidth, frame.clientHeight);
   }
   const scale = Math.min(1, maxSize / Math.max(sw, sh));
   const canvas = $('capture-canvas'); canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
@@ -290,6 +311,7 @@ async function analyse(canvas, op, fromCamera = false, isDemo = false) {
     const matches = rankPortraits(faces[0].descriptor, state.gallery).map(({ person }) => ({ person }));
     if (fromCamera) { state.cameraTested = true; setStatus('camera-status', 'cameraTested', 'ready'); updateReadiness(); }
     clearPhoto(); setProcessing(false); showResults(matches);
+    if (fromCamera && standMode && !isDemo) stand.record();
   } catch (error) {
     if (op !== state.operation) return;
     clearPhoto(); state.phase = 'error'; setProcessing(false); cameraView(false);
@@ -304,7 +326,9 @@ async function analyse(canvas, op, fromCamera = false, isDemo = false) {
 }
 
 async function capturePhoto() {
-  if (state.busy || !state.stream) return;
+  if (state.busy || !stand.canCapture() || !state.stream) return;
+  stopGuidance();
+  $('face-guide').hidden = true;
   clearTimeout(state.cameraIdleTimer);
   setBusy(true); const op = ++state.operation;
   try {
@@ -455,32 +479,45 @@ async function prepareStand() {
 }
 
 async function demoTest() {
-  if (state.busy) return;
+  if (state.busy || standMode || embedded) return;
   closeDialog('stand-dialog'); resetExperience(); setBusy(true); const op = ++state.operation;
   try { await galleryPromise; const image = await loadImage(state.gallery[0].image); if (op !== state.operation) return; await analyse(drawSource(image), op, false, true); }
   catch (error) { if (op === state.operation) { setBusy(false); message(error.translationKey || 'comparisonInterrupted', true); } }
 }
 
 translateElements();
-initAppearance();
-$('upload-button').hidden = standMode || embedded;
-$('photo-file').disabled = standMode || embedded;
+const appearance = initAppearance();
 $('camera-start').hidden = embedded;
-if (standMode) {
-  document.documentElement.dataset.stand = '1';
-  setStatus('station-label', 'standActive');
-}
-function updateStandLink() {
-  $('home-link').href = appUrl().href;
-  const url = appUrl(!standMode);
-  url.hash = 'experiencia';
-  $('stand-mode-link').href = url.href;
-  setStatus('stand-mode-link', standMode ? 'exitStandMode' : 'enterStandMode', 'source-link');
-}
-updateStandLink();
+$('stand-open').hidden = embedded;
+const stand = mountStand({
+  embedded, requested: standRequested,
+  beforeOpen() { appearance?.close(); resetExperience(false); },
+  setMode(active) {
+    standMode = active;
+    resetDelay = active ? 45000 : 90000;
+    $('upload-button').hidden = $('photo-file').disabled = active || embedded;
+    $('header-offline-dot').hidden = $('appearance-settings').hidden = $('about-external').hidden = active;
+    $('stand-lock').hidden = !active;
+    if (active) document.documentElement.dataset.stand = '1';
+    else delete document.documentElement.dataset.stand;
+    setStatus('station-label', active ? 'standActive' : 'nextEncounter');
+    setStatus('stand-open-label', active ? 'adminLabel' : 'prepareStand');
+    updateCameraLink();
+    const url = appUrl();
+    $('home-link').href = url.href;
+    if (!embedded && new URL(location.href).searchParams.has('stand') !== active) {
+      url.hash = location.hash || '';
+      history.replaceState(null, '', url);
+    }
+  }
+});
+$('home-link').addEventListener('click', event => {
+  if (!standMode) return;
+  event.preventDefault(); resetExperience(false); window.scrollTo?.({ top: 0 });
+});
 $('language-select').addEventListener('change', event => setLanguage(event.target.value));
 document.addEventListener('languagechange', () => {
-  updateCameraLink(); updateStandLink();
+  updateCameraLink(); $('home-link').href = appUrl().href;
   if (state.gallery.length) renderGallery();
   if (state.resultMatches) renderResultCopy(state.resultMatches);
   if (state.biographyId && $('biography-dialog').open) renderBiography(state.biographyId);
@@ -498,7 +535,11 @@ $('upload-button').addEventListener('click', () => {
 });
 $('photo-file').addEventListener('change', uploadPhoto);
 $('camera-copy-link').addEventListener('click', copyCameraLink);
-$('stand-open').addEventListener('click', () => { leaveCapture(); updateReadiness(); showDialog('stand-dialog'); });
+$('stand-open').addEventListener('click', () => {
+  if (embedded) return;
+  if (standMode) { stand.admin(); return; }
+  resetExperience(false); updateReadiness(); showDialog('stand-dialog');
+});
 $('about-open').addEventListener('click', () => { leaveCapture(); showDialog('about-dialog'); });
 $('prepare-stand').addEventListener('click', prepareStand);
 $('demo-test').addEventListener('click', demoTest);
@@ -544,6 +585,6 @@ const prepareAhead = () => {
 };
 if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(prepareAhead, { timeout: 1500 });
 else setTimeout(prepareAhead, 0);
-updateCameraLink();
+stand.init();
 const cameraIssue = embedded ? 'openDirect' : cameraSupportError(window, document, navigator);
 if (cameraIssue) showCameraHelp(cameraIssue);

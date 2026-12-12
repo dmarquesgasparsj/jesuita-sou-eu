@@ -58,8 +58,10 @@ async function main() {
   const search = '?lang=pt&unrelated=example' + (stand ? '&stand=1' : '');
   global.location = { href: 'https://example.test/' + search, search };
   const delays = new Map();
+  let expireAdmin;
   const originalTimeout = global.setTimeout;
   global.setTimeout = (fn, ms, ...args) => {
+    if (stand && ms === 30000) { expireAdmin = fn; return {}; }
     if (ms !== 45000 && ms !== 90000) return originalTimeout(fn, ms === 650 ? 0 : ms, ...args);
     const id = { ms };
     delays.set(id, fn);
@@ -102,6 +104,14 @@ async function main() {
       }
     }
   } };
+  const saved = new Map();
+  window.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
+  const secret = crypto.randomUUID();
+  const verify = async (value = secret) => {
+    byId('access-password').value = value;
+    await byId('access-submit').fire('click');
+    assert.equal(byId('access-password').value, '');
+  };
   global.requestAnimationFrame = callback => setImmediate(callback);
   global.Image = class { constructor() { this.naturalWidth = 600; this.naturalHeight = 750; } removeAttribute() {} set src(value) { this._src = value; queueMicrotask(() => this.onload?.()); } get src() { return this._src; } };
   global.fetch = async (url, opts = {}) => {
@@ -114,6 +124,26 @@ async function main() {
   await import(pathToFileURL(path.join(root, 'app.js')));
   for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve));
   assert.equal(gallery.length, 45);
+  if (stand) {
+    assert(byId('access-dialog').open);
+    assert.equal(byId('access-title').dataset.i18n, 'setupStand');
+    assert.equal(saved.size, 0, 'A link must not activate a stand without password setup');
+    byId('access-password').value = secret;
+    byId('access-confirm').value = crypto.randomUUID();
+    await byId('access-submit').fire('click');
+    assert.equal(byId('access-error').dataset.i18n, 'passwordMismatch');
+    assert.equal(saved.size, 0);
+    byId('access-confirm').value = secret;
+    await verify();
+    assert(!byId('access-dialog').open);
+    assert(byId('appearance-settings').hidden);
+    assert(byId('about-external').hidden);
+    assert.equal(byId('stand-open-label').dataset.i18n,'adminLabel');
+    assert.equal(document.documentElement.dataset.stand, '1');
+    assert.equal(saved.size, 1);
+    assert(![...saved.values()][0].includes(secret));
+    assert.equal(byId('admin-total').textContent, '');
+  }
   const link = 'https://example.test/?lang=pt' + (stand ? '&stand=1' : '');
   assert.equal(byId('camera-link').value, link);
   assert.equal(byId('home-link').href, link);
@@ -134,11 +164,84 @@ async function main() {
       expire();
       assert.equal(tracksStopped, 1);
       await byId('demo-test').fire('click');
+      assert(byId('results').hidden, 'The prep demo is unavailable in active stand mode');
+      await byId('stand-open').fire('click');
+      await verify(crypto.randomUUID());
+      assert.equal(byId('access-error').dataset.i18n, 'wrongPassword');
+      assert(byId('admin-panel').hidden);
+      assert.equal(byId('admin-total').textContent, '');
+      await byId('admin-exit').fire('click');
+      assert.equal(document.documentElement.dataset.stand, '1');
+      await verify();
+      assert.equal(byId('admin-total').textContent, '0', 'Opening or timing out the camera never counts');
+      await byId('admin-resume').fire('click');
+      assert(!byId('access-dialog').open);
+      assert.equal(byId('admin-total').textContent, '');
+      // Cancelled inference is excluded.
+      whenComparing = () => byId('camera-cancel').fire('click');
+      await byId('camera-start').fire('click');
+      await byId('capture').fire('click');
+      whenComparing = undefined;
+      assert(byId('results').hidden);
+      const oldWidth = detection.box.width;
+      detection.box.width = 8;
+      await byId('camera-start').fire('click');
+      await byId('capture').fire('click');
+      assert.equal(byId('station-message').dataset.i18n,'faceTooSmall');
+      detection.box.width = oldWidth;
+      expire();
+      await byId('camera-start').fire('click');
+      await byId('capture').fire('click');
       assert(!byId('results').hidden);
+      byId('language-select').value = 'fr';
+      await byId('language-select').fire('change');
+      document.dispatchEvent({ type: 'click', target: { closest: () => ({ dataset: { person: gallery[0].id } }) } });
+      assert(!byId('biography-content').innerHTML.includes('target="_blank"'));
+      assert(byId('biography-content').innerHTML.includes(gallery[0].licenseUrl));
+      assert.equal(byId('admin-total').textContent, '');
       expire();
       assert(byId('results').hidden);
       assert.equal(byId('result-portrait-caption').textContent, '');
       assert.equal(byId('camera').srcObject, null);
+      await byId('stand-open').fire('click'); await verify();
+      assert.equal(byId('admin-total').textContent, '1');
+      document.hidden = true;
+      document.dispatchEvent({type:'visibilitychange'});
+      assert.equal(byId('admin-total').textContent, '');
+      assert(!byId('access-dialog').open);
+      document.hidden = false;
+      document.dispatchEvent({type:'visibilitychange'});
+      await byId('admin-exit').fire('click');
+      assert.equal(document.documentElement.dataset.stand, '1');
+      await byId('stand-open').fire('click'); await verify();
+      expireAdmin();
+      assert.equal(byId('admin-total').textContent, '');
+      assert(!byId('access-dialog').open);
+      await byId('admin-exit').fire('click');
+      assert.equal(document.documentElement.dataset.stand, '1');
+      await byId('stand-open').fire('click'); await verify();
+      await byId('admin-exit').fire('click');
+      assert.equal(document.documentElement.dataset.stand, undefined);
+      assert(!byId('upload-button').hidden);
+      assert(!byId('photo-file').disabled);
+      assert(!location.href.includes('stand='));
+      await byId('stand-open').fire('click'); await byId('admin-open').fire('click');
+      await verify();
+      assert.equal(byId('admin-total').textContent, '1');
+      assert(byId('admin-exit').hidden);
+      await byId('zero-yes').fire('click');
+      assert.equal(byId('admin-total').textContent, '1');
+      await byId('admin-zero').fire('click'); await byId('zero-no').fire('click');
+      assert.equal(byId('admin-total').textContent, '1');
+      await byId('admin-zero').fire('click'); await byId('zero-yes').fire('click');
+      assert.equal(byId('admin-total').textContent, '0');
+      await byId('admin-resume').fire('click');
+      await byId('stand-open').fire('click'); await byId('stand-mode-link').fire('click');
+      assert(byId('access-repeat').hidden);
+      await verify();
+      assert.equal(document.documentElement.dataset.stand, '1');
+      assert(byId('upload-button').hidden);
+      assert.equal(requests.length, 3, 'No admin or visitor telemetry');
     }
     console.log(JSON.stringify({status:'passed',mode,upload_blocked:true,camera_requests:requestCount}));
     return;
@@ -276,6 +379,7 @@ async function main() {
   assert.equal(byId('result-portrait-caption').textContent, '');
   assert.equal(delays.size, 0);
   assert.equal(requests.length, 3);
+  assert.equal(saved.size, 0, 'Normal usage does not create a stand counter');
   console.log(JSON.stringify({ status: 'passed', idle_camera_stopped:true, fresh_front_camera:true, cancelled_analysis_cleared:true, languages: 5, camera_preserved_on_language_switch: true, photo_discarded_on_result: true, capture_uses_lightweight_detector: true, ssd_loaded_only_for_demo: true, biography_paragraphs_per_result: 2, reset_deletes_photo: true, native_bundled_assets: true, native_pause_stops_camera: true }));
 }
 main().catch(error => { console.error(error.stack); process.exit(1); });

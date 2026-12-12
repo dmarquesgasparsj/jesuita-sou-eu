@@ -24,7 +24,13 @@ func TestBundledApplication(t *testing.T) {
 		if err != nil || w.Code != 200 || !bytes.Equal(w.Body.Bytes(),expected) { t.Fatalf("Bundled resource unavailable: %s",asset) }
 	}
 	r := httptest.NewRequest("GET","http://"+host+"/",nil); w := httptest.NewRecorder(); handler.ServeHTTP(w,r)
-	if w.Code != 200 || !bytes.Contains(w.Body.Bytes(),[]byte("JESUITA_BUNDLED_ASSETS=true")) { t.Fatal("Bundled app startup flag missing") }
+	if w.Code != 200 || !bytes.Contains(w.Body.Bytes(), []byte(`<script src="./_native/client.js"></script>`)) ||
+		!bytes.Contains(clientScript, []byte("window.JESUITA_BUNDLED_ASSETS = true")) || bytes.Contains(w.Body.Bytes(), []byte("<script>")) {
+		t.Fatal("The offline flag must run from the bundled script under the document policy")
+	}
+	if w.Header().Get("X-Frame-Options") != "DENY" || w.Header().Get("Referrer-Policy") != "no-referrer" {
+		t.Fatal("Missing desktop privacy headers")
+	}
 	badHost := httptest.NewRequest("GET","http://untrusted.example/",nil); blocked := httptest.NewRecorder(); handler.ServeHTTP(blocked,badHost)
 	if blocked.Code != 403 { t.Fatal("Unexpected host must be rejected") }
 	for _, origin := range []string{"https://untrusted.example",""} {

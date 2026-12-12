@@ -86,3 +86,100 @@
 :root[data-theme="magis"] .primary-button{border-color:var(--gold)}
 
 .result-image{width:min(100%,340px);margin-inline:auto}.result-image figure{margin:0}.result-image img{width:100%;aspect-ratio:4/5;max-height:420px;object-fit:cover;background:var(--cream);border-radius:5px}.result-image figcaption{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}.alternative-actions button{min-height:44px}
+
+/* The document policy allows bundled styles only. */
+.saint-image{display:block}
+img[data-position="38"]{object-position:50% 38%}
+img[data-position="40"]{object-position:50% 40%}
+img[data-fit="contain"]{object-fit:contain}
+:root[data-theme="original"]{--muted:#526458;--focus:#855b26}
+.hero{padding-block:clamp(28px,5vh,58px) clamp(36px,6vh,76px)}
+.hero-copy{min-width:0}
+.hero-description,.result-story .biography,.biography-text>p:not(.eyebrow,.life-dates){font-size:1rem;line-height:1.65}
+.site-header nav,.quiet-button,.language-switch select,.station-message,.station-message.error,.text-button,.secondary-button,.source-link,.camera-help :is(a,p),.photo-gallery .photo-caption,.readiness-list>div,.readiness-list strong,.section-heading>p,.alternative-actions .text-button{font-size:.875rem}
+.language-switch select,.quiet-button,.site-header nav>a,.source-link{min-height:44px}
+.site-header nav>a,.source-link{display:inline-flex;align-items:center}
+.primary-button{font-size:1rem}
+#camera-start>span{flex:initial}
+.eyebrow,.journey,.card-theme,.result-actions>p,.question-card span,.gallery-note,.other-match small,.photo-gallery .photo-credits,.viewfinder-badge,.processing-cover small,.stand-help{font-size:.8125rem}
+.stand-help{font-size:.8125rem!important}
+.journey li>span:first-child{color:var(--ink);font-size:.6875rem}
+.hero-footnote{margin-top:24px}
+.hero-footnote p,.face-guide>span,.result-story .life-dates,.biography-text .life-dates{font-size:.875rem}
+.station-topline{font-size:.75rem;line-height:1.4;gap:8px;letter-spacing:1px}
+#station-step{white-space:nowrap;font-variant-numeric:tabular-nums}
+[data-stand] .small-dot{width:7px;height:7px;background:var(--ink)}
+.privacy-note{color:var(--ink);font-size:.875rem;max-width:100%;margin:8px auto 0;border-top:1px solid var(--line);padding:12px 4px 2px;gap:9px;line-height:1.45;text-align:left;align-items:center}
+.privacy-note svg{width:21px;height:21px;margin:0}
+.alternative-actions{gap:4px 20px;padding-top:5px}
+.alternative-actions:has(>button:not([hidden])){margin-bottom:3px}
+.explore-link{display:inline-flex;align-items:center;gap:10px;font-size:.9375rem;min-height:44px;margin-top:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--link-line)}
+.explore-link:hover{text-decoration-color:currentColor}
+.explore-link svg{width:18px;height:18px;flex-shrink:0}
+.results-section{padding-top:0}
+.result-heading{margin-top:28px}
+.session-bar{display:flex;position:sticky;top:0;z-index:6;gap:18px;align-items:center;justify-content:space-between;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 0}
+.session-bar .primary-button{width:auto;min-height:46px;padding:10px 20px;flex-shrink:0}
+.auto-reset-note{margin:0;color:var(--muted);font-size:.875rem;line-height:1.4}
+.result-actions{max-width:100%}
+.dialog-close{width:44px;height:44px}
+.gallery-section:focus,#result-title:focus{outline:none}
+.version{float:right;margin-top:27px;color:var(--muted);font-size:.8125rem;font-variant-numeric:tabular-nums}
+@media(min-width:711px) and (max-width:1000px){
+  .hero{grid-template-columns:minmax(0,1fr) min(46vw,420px)}
+  .hero-copy>.eyebrow{white-space:normal}
+  .hero-copy h1,:lang(fr) .hero-copy h1,:lang(ko) .hero-copy h1{font-size:clamp(50px,7vw,72px);letter-spacing:-.05em}
+  .journey{gap:12px}
+  .hero-footnote{display:none}
+  .gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .site-header nav{gap:14px}
+  .site-header{column-gap:13px}
+}
+@media(max-width:710px){
+  .site-header{grid-template-columns:1fr auto auto;gap:6px 12px;padding-block:10px 7px}
+  .site-header nav{font-size:.8125rem;gap:6px}
+  .quiet-button{font-size:.8125rem;padding:8px 12px}
+  .hero{padding-block:18px 34px;gap:8px}
+  .hero-copy>.eyebrow,.hero-description,.journey,.hero-footnote,.station-topline,.viewfinder-badge{display:none}
+  [data-stand] .station-topline{display:flex}
+  .hero-copy h1,:lang(fr) .hero-copy h1,:lang(ko) .hero-copy h1{font-size:clamp(32px,9vw,46px);letter-spacing:-.045em;line-height:1.05;margin-bottom:8px}
+  .hero-copy h1 br{display:none}
+  .hero-question,:lang(ko) .hero-question{font-size:1.0625rem;line-height:1.35;margin:0}
+  .explore-link{margin-top:2px;font-size:.875rem}
+  .photo-station{padding:10px}
+  .station-controls{padding-inline:3px}
+  .viewfinder{height:clamp(195px,30svh,273px)}
+  .photo-station:has(#camera:not([hidden])) .viewfinder{height:clamp(295px,46svh,360px)}
+  .collage-portrait:nth-child(1){width:32%;height:64%;top:23%;left:5%}
+  .collage-portrait:nth-child(2){width:33%;height:66%;top:11%;left:33%}
+  .collage-portrait:nth-child(3){width:30%;height:59%;top:29%;right:5%}
+  .art-caption,.art-star{display:none}
+  .station-message{margin:10px auto}
+  .station-message[data-i18n="welcomeMessage"]{display:none}
+  #camera-start{margin-top:12px}
+  .privacy-note{margin-top:2px;padding:10px 0 3px;gap:8px;font-size:.8125rem}
+  .privacy-note svg{width:18px;height:18px}
+  .session-bar{gap:10px;padding-block:8px}
+  .session-bar .primary-button{font-size:.875rem;padding:8px 12px;gap:6px}
+  .auto-reset-note{font-size:.8125rem}
+  .result-heading{margin-block:20px}
+  .result-image{max-width:235px}
+  .result-story h3{font-size:2rem}
+  .other-matches>div{grid-template-columns:1fr}
+  .appearance-settings{position:relative;grid-column:3;grid-row:1;right:auto;bottom:auto}
+  .appearance-panel{top:48px;bottom:auto}
+  .appearance-toggle{width:44px;height:44px;box-shadow:none;background:transparent}
+  .gallery-section{padding-bottom:52px}
+  .art-orbit{left:10%}
+}
+@media(max-width:370px){
+  .brand,.site-header .language-switch{gap:5px}
+  .site-header{column-gap:6px}
+  .language-switch select{max-width:100px}
+  .language-switch svg{display:none}
+  .session-bar .primary-button svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .saint-card:hover img,.primary-button:hover:not(:disabled){transform:none}
+}

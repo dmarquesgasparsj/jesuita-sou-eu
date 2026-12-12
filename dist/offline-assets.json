@@ -1,5 +1,5 @@
 {
-  "version": "20261112-v18",
+  "version": "20261212-v19",
   "assets": [
     "app.js",
     "appearance.js",
@@ -115,6 +115,7 @@
     "camera-access.js",
     "face-engine.js",
     "face-tone.js",
+    "gallery-safety.js",
     "gallery.json",
     "i18n.js",
     "index.html",
@@ -131,6 +132,7 @@
     "models/tiny_face_detector_model-shard1",
     "models/tiny_face_detector_model-weights_manifest.json",
     "photo-gallery.js",
+    "photo-input.js",
     "saints-text.json",
     "style.css",
     "translations.js",

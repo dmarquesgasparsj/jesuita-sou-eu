@@ -6,18 +6,22 @@ export function minimumFaceSize(input) {
   return Math.max(width, height) * 70 / 960;
 }
 
-export async function detectFacesForComparison(faceapi, input, { isDemo = false, loadFallback = async () => {}, recognitionInput } = {}) {
+export async function detectFacesForComparison(faceapi, input, { isDemo = false, loadFallback = async () => {}, recognitionInput, isCurrent = () => true } = {}) {
   let detections;
   if (!isDemo) {
     detections = await faceapi.detectAllFaces(input, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: .4 }));
+    if (!isCurrent()) return [];
     // A larger pass can recover small or less clearly lit faces. The heavier
     // detector remains available for difficult photographs and painted demos.
     if (!detections.length) detections = await faceapi.detectAllFaces(input, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: .35 }));
   }
+  if (!isCurrent()) return [];
   if (isDemo || !detections.length) {
     await loadFallback();
+    if (!isCurrent()) return [];
     detections = await faceapi.detectAllFaces(input, new faceapi.SsdMobilenetv1Options({ minConfidence: isDemo ? .2 : .4, maxResults: 8 }));
   }
+  if (!isCurrent()) return [];
   const faces = detections.map(detection => ({ detection }));
   if (faces.length !== 1) return faces;
   const box = faces[0].detection.box;

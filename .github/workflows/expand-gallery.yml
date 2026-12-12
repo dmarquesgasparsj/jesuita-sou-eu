@@ -9,13 +9,13 @@ jobs:
   prepare:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Preparar tratamento de imagens
-        run: npm install --no-save --package-lock=false sharp
+        run: npm install --no-save --package-lock=false --ignore-scripts sharp@0.35.6
       - name: Importar os dez retratos e biografias
         run: node scripts/import-ten-saints.cjs
       - name: Atualizar recursos offline

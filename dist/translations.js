@@ -9,6 +9,11 @@ export const languages = [
 ];
 // Column order: Português, Español, Français, English, 한국어.
 const rows = {
+  openDirect: ["Para usar uma fotografia, abre a aplicação numa janela própria.", "Para usar una foto, abre la aplicación en otra ventana.", "Pour utiliser une photo, ouvre l’application dans une fenêtre séparée.", "To use a photo, open the app in its own window.", "사진을 사용하려면 별도 창에서 앱을 열어 주세요."],
+  standCameraHelp: ["Verifica a autorização da câmara no navegador e tenta de novo.", "Comprueba el permiso de la cámara en el navegador e inténtalo de nuevo.", "Vérifie l’autorisation de la caméra dans le navigateur et réessaie.", "Check the camera permission in your browser and try again.", "브라우저의 카메라 권한을 확인하고 다시 시도해 주세요."],
+  standActive: ["Modo stand", "Modo expositor", "Mode stand", "Stand mode", "행사 모드"],
+  imageTooLarge: ["A resolução é demasiado alta. Escolhe uma versão mais pequena da fotografia.", "La resolución es demasiado alta. Elige una versión más pequeña de la foto.", "La résolution est trop élevée. Choisis une version plus petite de la photo.", "The resolution is too high. Choose a smaller version of the photo.", "해상도가 너무 높습니다. 사진 크기를 줄여 다시 시도해 주세요."],
+  exploreWithoutPhoto: ["Explorar sem fotografia", "Explorar sin foto", "Découvrir sans photo", "Explore without a photo", "사진 없이 둘러보기"],
   appearanceSettings: ["Definições de cores","Ajustes de colores","Réglages des couleurs","Colour settings","색상 설정"],
   appearanceTitle: ["Cores da aplicação","Colores de la aplicación","Couleurs de l’application","App colours","앱 색상"],
   appearanceChoose: ["Escolhe as cores","Elige los colores","Choisis les couleurs","Choose the colours","색상을 선택하세요"],
@@ -38,7 +43,7 @@ const rows = {
   galleryFaces: ["Os 45 rostos", "Los 45 rostros", "Les 45 visages", "The 45 faces", "45명의 얼굴"],
   prepareStand: ['Preparar o stand','Preparar el puesto','Préparer le stand','Prepare the stand','행사 준비'],
   heroEyebrow: ["45 rostos. 45 maneiras de servir.", "45 rostros. 45 maneras de servir.", "45 visages. 45 façons de servir.", "45 faces. 45 ways to serve.", "45명의 얼굴, 45가지 섬김의 길"],
-  headlineHtml: ['O jesuíta<br>sou <em>eu.</em>','El jesuita<br>soy <em>yo.</em>','Le jésuite,<br>c’est <em>moi.</em>','The Jesuit<br>is <em>me.</em>','예수회원,<br>바로 <em>나.</em>'],
+  headlineHtml: ['O jesuíta<br> sou <em>eu.</em>','El jesuita<br> soy <em>yo.</em>','Le jésuite,<br> c’est <em>moi.</em>','The Jesuit<br> is <em>me.</em>','예수회원,<br> 바로 <em>나.</em>'],
   heroQuestion: ["Com que santo ou beato jesuíta te pareces?", "¿A qué santo o beato jesuita te pareces?", "À quel saint ou bienheureux jésuite ressembles-tu ?", "Which Jesuit saint or blessed do you look like?", "어느 예수회 성인이나 복자를 닮았나요?"],
   heroDescription: ['Há histórias que começam com uma surpresa. Tira uma fotografia e descobre um rosto que te pode levar a conhecer uma vida.','Hay historias que empiezan con una sorpresa. Hazte una fotografía y descubre un rostro que puede llevarte a conocer una vida.','Certaines histoires commencent par une surprise. Prends une photo et découvre un visage qui peut te faire rencontrer une vie.','Some stories begin with a surprise. Take a photo and discover a face that could lead you to an inspiring life.','어떤 만남은 작은 놀라움에서 시작됩니다. 사진을 찍고, 나와 닮은 얼굴을 통해 한 사람의 삶을 만나 보세요.'],
   howItWorks: ['Como funciona','Cómo funciona','Comment ça marche','How it works','체험 방법'],
@@ -48,7 +53,7 @@ const rows = {
   heroNoteHtml: ['A semelhança é só o princípio.<br><strong>A história merece uma conversa.</strong>','El parecido es solo el principio.<br><strong>La historia merece una conversación.</strong>','La ressemblance n’est qu’un début.<br><strong>L’histoire mérite une conversation.</strong>','The resemblance is just the beginning.<br><strong>The story is worth a conversation.</strong>','닮은 모습은 시작일 뿐입니다.<br><strong>그 삶을 두고 이야기를 나눠 보세요.</strong>'],
   nextEncounter: ['O teu próximo encontro','Tu próximo encuentro','Ta prochaine rencontre','Your next encounter','새로운 만남'],
   artCaptionHtml: ['Talvez tenham<br>mais em comum<br>do que imaginas.','Quizá tengáis<br>más en común<br>de lo que imaginas.','Vous avez peut-être<br>plus en commun<br>que tu ne le penses.','You might have<br>more in common<br>than you think.','생각보다<br>닮은 점이<br>많을지도 몰라요.'],
-  cameraPreview: ['Pré-visualização da câmara frontal','Vista previa de la cámara frontal','Aperçu de la caméra avant','Front camera preview','전면 카메라 미리 보기'],
+  cameraPreview: ["Pré-visualização da câmara", "Vista previa de la cámara", "Aperçu de la caméra", "Camera preview", "카메라 미리보기"],
   chosenPhoto: ['A fotografia que escolheste','La fotografía que has elegido','La photo que tu as choisie','The photo you chose','선택한 사진'],
   faceGuide: ['O teu rosto, ao centro.','Tu rostro, en el centro.','Ton visage, au centre.','Your face, in the centre.','얼굴을 가운데에 맞춰 주세요.'],
   findingLookalike: ['A procurar o teu sósia…','Buscando a quién te pareces…','À la recherche de ton sosie…','Finding your lookalike…','나와 닮은 얼굴을 찾고 있어요…'],
@@ -61,7 +66,7 @@ const rows = {
   choosePhoto: ['Escolher uma fotografia','Elegir una fotografía','Choisir une photo','Choose a photo','사진 선택하기'],
   flipCamera: ['Trocar de câmara','Cambiar de cámara','Changer de caméra','Switch camera','카메라 전환'],
   cancel: ['Cancelar','Cancelar','Annuler','Cancel','취소'],
-  privacyNote: ["A fotografia é analisada neste aparelho e descartada assim que termina a comparação.","La foto se analiza en este dispositivo y se descarta al terminar la comparación.","La photo est analysée sur cet appareil et supprimée dès la fin de la comparaison.","The photo is analysed on this device and discarded as soon as the comparison finishes.","사진은 이 기기에서 분석되며 비교가 끝나면 바로 삭제됩니다."],
+  privacyNote: ["A fotografia fica neste aparelho. A aplicação não a guarda nem a envia.", "La foto se queda en este dispositivo. La aplicación no la guarda ni la envía.", "La photo reste sur cet appareil. L’application ne l’enregistre pas et ne l’envoie pas.", "Your photo stays on this device. The app never saves or sends it.", "사진은 이 기기에서만 처리되며 앱이 저장하거나 전송하지 않습니다."],
   resultEyebrow: ['O teu encontro de hoje','Tu encuentro de hoy','Ta rencontre d’aujourd’hui','Your encounter today','오늘의 만남'],
   resultTitle: ['Há um rosto próximo do teu.','Hay un rostro parecido al tuyo.','Un visage ressemble au tien.','A face that resembles yours.','나와 닮은 얼굴을 만났어요.'],
   resultDescription: ['Entre os retratos desta galeria, este foi o mais próximo.','Entre los retratos de esta galería, este ha sido el más parecido.','Parmi les portraits de cette galerie, celui-ci est le plus proche.','Among the portraits in this gallery, this was the closest match.','이 갤러리의 초상화 가운데 가장 닮은 얼굴입니다.'],
@@ -173,7 +178,7 @@ const rows = {
   offlineRetry: ['Tentar novamente com Internet','Volver a intentar con Internet','Réessayer avec Internet','Try again with Internet access','인터넷에 연결해 다시 시도해 주세요'],
   preparingDevice: ['A preparar este aparelho…','Preparando este dispositivo…','Préparation de cet appareil…','Preparing this device…','이 기기를 준비하고 있어요…'],
   checkPreparation: ['Verificar a preparação','Comprobar la preparación','Vérifier la préparation','Check preparation','준비 상태 확인'],
-  cameraPaused: ['A câmara foi pausada. Toca em «Abrir a câmara» para continuar.','La cámara se ha pausado. Pulsa «Abrir la cámara» para continuar.','La caméra a été mise en pause. Appuie sur «Ouvrir la caméra» pour continuer.','The camera was paused. Tap “Open the camera” to continue.','카메라가 일시 정지되었습니다. 계속하려면 ‘카메라 열기’를 눌러 주세요.']
+  cameraPaused: ["A câmara desligou-se. Toca em «Abrir a câmara» para continuar.", "La cámara se ha apagado. Pulsa «Abrir la cámara» para continuar.", "La caméra s’est éteinte. Appuie sur «Ouvrir la caméra» pour continuer.", "The camera is off. Tap “Open the camera” to continue.", "카메라가 꺼졌습니다. 계속하려면 ‘카메라 열기’를 눌러 주세요."],
 };
 
 export const translations = Object.fromEntries(languages.map((language, i) => [language.code, Object.fromEntries(Object.entries(rows).map(([key, values]) => [key, values[i]]))]));

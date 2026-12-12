@@ -89,6 +89,10 @@ func appHandler(web fs.FS, host string, heartbeat func(*http.Request)) http.Hand
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != host { http.Error(w, "Invalid host", http.StatusForbidden); return }
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
 		if strings.HasPrefix(r.URL.Path, "/_native/") {
 			w.Header().Set("Cache-Control", "no-store")
 			switch r.URL.Path {
@@ -109,7 +113,7 @@ func appHandler(web fs.FS, host string, heartbeat func(*http.Request)) http.Hand
 		if r.Method != http.MethodGet && r.Method != http.MethodHead { w.WriteHeader(http.StatusMethodNotAllowed); return }
 		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
 			data, err := fs.ReadFile(web, "index.html"); if err != nil { http.Error(w,"Missing application",500); return }
-			data = bytes.Replace(data, []byte("</head>"), []byte(`<script>window.JESUITA_BUNDLED_ASSETS=true;</script><script src="./_native/client.js" defer></script></head>`), 1)
+			data = bytes.Replace(data, []byte("</head>"), []byte(`<script src="./_native/client.js"></script></head>`), 1)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8"); w.Header().Set("Cache-Control", "no-store")
 			if r.Method != http.MethodHead { _, _ = w.Write(data) }; return
 		}

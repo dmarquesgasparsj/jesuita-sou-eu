@@ -1,3 +1,4 @@
+window.JESUITA_BUNDLED_ASSETS = true;
 (() => {
   const id = crypto.randomUUID();
   const ping = () => fetch('./_native/ping', {method:'POST',body:id,cache:'no-store'}).catch(() => {});

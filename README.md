@@ -1,5 +1,19 @@
 # O jesuíta sou eu
 
+## Privacidade e utilização no stand — 0.9.6
+
+[Usar a aplicação](https://dmarquesgasparsj.github.io/jesuita-sou-eu/) · [Abrir o stand](https://dmarquesgasparsj.github.io/jesuita-sou-eu/?stand=1#experiencia) · [Novidades e atualização](RELEASE-0.9.6.md) · [Revisão de privacidade e testes](REVISAO-0.9.6.md)
+
+«Explorar sem fotografia» abre a galeria sem pedir acesso à câmara. Para fotografar, abre a aplicação diretamente no navegador. Numa página incorporada, os controlos de fotografia ficam indisponíveis e aparece uma ligação para abrir a aplicação à parte.
+
+A imagem e os dados da comparação são tratados no aparelho. A aplicação reduz a imagem para a comparação, limpa a área de captura, põe a zero o vetor facial temporário e apresenta apenas os retratos históricos. Não modifica o ficheiro original do visitante. «Nova pessoa» também elimina o resultado anterior e repõe a câmara frontal. A câmara desliga-se após 45 segundos de espera no stand ou 90 no modo normal. O resultado fecha passado o mesmo tempo de inatividade.
+
+O modo normal permite JPEG, PNG e WebP com até 25 MiB, 64 milhões de píxeis e 16 384 píxeis por lado. Uma fotografia HEIC deverá ser convertida para JPEG ou substituída por uma captura direta. O modo stand desativa o seletor de ficheiros. Serve para facilitar a utilização partilhada. Para impedir que visitantes saiam da página ou acedam a outras aplicações, usa o modo de aplicação única do dispositivo.
+
+O navegador descarrega os recursos públicos do alojamento e guarda-os para uso offline. A preferência de cor é guardada localmente. As ligações externas para créditos e biografias abrem apenas por opção do visitante. A versão Windows comunica ainda com o seu serviço local para manter a janela ativa.
+
+Para verificar a preparação, abre «Preparar o stand», confirma a versão e testa primeiro um retrato da galeria. Desliga a rede, recarrega a página e testa a câmara. Repete após bloquear e desbloquear o ecrã. Confirma que a câmara se desliga ao cancelar, abrir a galeria ou mudar de aplicação.
+
 ## Seis retratos revistos — 0.9.5
 
 A galeria usa novos enquadramentos para Nicolau Owen, Rutilio Grande e Julião Nakaura, a escultura de Juan de Mesa para Paulo Miki, a escultura de Dalías para José Maria Rubio e um retrato pintado para José Pignatelli. Os créditos estão em `PORTRAIT-SOURCES.md`.
@@ -26,11 +40,11 @@ Os cinco novos nomes são João Soan de Gotō, Diogo Kisai, Julião Nakaura, Seb
 
 ## Descarregar a aplicação
 
-- [Instalador para Windows 10/11 x64 (.exe)](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases/latest/download/O-jesuita-sou-eu-Setup-0.9.5.exe)
+- [Instalador para Windows 10/11 x64 (.exe)](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases/download/v0.9.6/O-jesuita-sou-eu-Setup-0.9.6.exe)
 - [APK Android 0.6.0, galeria anterior de 30 figuras](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases/download/v0.6.0/O-jesuita-sou-eu-Android-0.6.0.apk)
 - [Versões publicadas e instruções de instalação](https://github.com/dmarquesgasparsj/jesuita-sou-eu/releases)
 
-A aplicação web e o instalador Windows 0.9.5 incluem as 45 figuras e os modelos para funcionamento sem Internet. O APK 0.6.0 mantém 30 figuras. No Android, instala a PWA para utilizar a galeria atual. A atualização direta do APK exige a chave de assinatura original, que não foi recuperada neste ambiente; não foi gerada uma chave substituta. A versão Windows usa o Edge ou o Chrome instalado no computador e ainda não tem certificado comercial de editor. O APK tem assinatura própria do projeto. A instalação e a câmara devem ser ensaiadas nos aparelhos reais.
+A aplicação web e o instalador Windows 0.9.6 incluem as 45 figuras e os modelos para funcionamento sem Internet. O APK 0.6.0 mantém 30 figuras. No Android, instala a PWA para utilizar a galeria atual. A atualização direta do APK exige a chave de assinatura original, que não foi recuperada neste ambiente; não foi gerada uma chave substituta. A versão Windows usa o Edge ou o Chrome instalado no computador e ainda não tem certificado comercial de editor. O APK tem assinatura própria do projeto. A instalação e a câmara devem ser ensaiadas nos aparelhos reais.
 
 ## Instalar e publicar no GitHub
 
@@ -85,11 +99,11 @@ Um domínio próprio `.pt` ou `.com` é independente do alojamento. Depois de re
 
 ## Câmara e acesso no navegador
 
-O acesso público ou privado é gerido em Sites. Os ficheiros do site são estáticos e podem ser abertos diretamente por HTTPS num navegador compatível. Um teste HTTP bem sucedido confirma a entrega dos ficheiros, mas não testa a câmara nem as permissões do computador do visitante.
+A versão publicada no GitHub Pages é pública. Os ficheiros do site são estáticos e podem ser abertos diretamente por HTTPS num navegador compatível. Um teste HTTP bem sucedido confirma a entrega dos ficheiros, mas não testa a câmara nem as permissões do computador do visitante.
 
 A abertura pede a câmara imediatamente no gesto do botão, antes de preparar os modelos. O vídeo fica visível e explicitamente sem som antes de `play()`. A espera pela autorização termina ao fim de 20 segundos e a espera pela imagem ao fim de 12 segundos, recuperando os controlos. Um stream que chegue depois de expirar ou cancelar é parado. Se as preferências de resolução forem recusadas, repete-se uma vez com vídeo sem essas preferências.
 
-Quando a janela não expõe a câmara, a política da página a bloqueia ou a autorização é negada, a interface explica o bloqueio nas cinco línguas e mostra a ligação para abrir o site à parte ou copiá-lo para o Chrome ou Safari. O site não pode alterar permissões do navegador, do sistema operativo ou da janela que o incorpora. Continua disponível o carregamento de uma fotografia.
+Quando a janela não expõe a câmara, a política da página a bloqueia ou a autorização é negada, a interface explica o bloqueio nas cinco línguas e mostra a ligação para abrir o site à parte ou copiá-lo para o Chrome ou Safari. O site não pode alterar permissões do navegador, do sistema operativo ou da janela que o incorpora. A escolha de uma fotografia está disponível no modo normal, com a página aberta diretamente.
 
 `node scripts/check-camera-access.cjs` verifica bloqueios de política, negação de autorização, expiração, recuperação, cancelamento e paragem de streams tardios. A integração verifica que o vídeo já está visível quando começa a reprodução. Não substitui um teste com a câmara real no navegador do utilizador.
 

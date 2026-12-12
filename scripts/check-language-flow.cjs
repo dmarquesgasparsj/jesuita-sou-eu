@@ -53,17 +53,39 @@ async function main() {
     dispatchEvent(event) { for (const listener of docListeners[event.type] || []) listener(event); return true; }
   };
   global.CustomEvent = class { constructor(type, options) { this.type = type; this.detail = options?.detail; } };
-  global.location = { href: 'https://example.test/?lang=pt', search: '?lang=pt' };
+  const mode = process.argv[2] || 'default';
+  const stand = mode === 'stand';
+  const search = '?lang=pt&unrelated=example' + (stand ? '&stand=1' : '');
+  global.location = { href: 'https://example.test/' + search, search };
+  const delays = new Map();
+  const originalTimeout = global.setTimeout;
+  global.setTimeout = (fn, ms, ...args) => {
+    if (ms !== 45000 && ms !== 90000) return originalTimeout(fn, ms === 650 ? 0 : ms, ...args);
+    const id = { ms };
+    delays.set(id, fn);
+    return id;
+  };
+  const originalClear = global.clearTimeout;
+  global.clearTimeout = id => { if (!delays.delete(id)) originalClear(id); };
+  function expire() {
+    assert.equal(delays.size, 1, 'Only the current participant may have a pending timeout');
+    const [id, fn] = delays.entries().next().value;
+    assert.equal(id.ms, stand ? 45000 : 90000);
+    delays.delete(id);
+    fn();
+  }
   global.history = { replaceState(_state, _title, url) { location.href = url.toString(); location.search = new URL(url).search; } };
   let tracksStopped = 0; let comparisons = 0; let detectionCalls = 0; let requestCount = 0; let denyCamera = false;
   const modelLoads = [];
-  Object.defineProperty(global, 'navigator', { value: { onLine: true, mediaDevices: { async getUserMedia() { requestCount++; if (denyCamera) throw {name:'NotAllowedError'}; return { getTracks: () => [{ stop() { tracksStopped++; } }] }; } } }, configurable: true });
+  let lastDescriptor, lastFacing, whenComparing;
+  const requests = [];
+  Object.defineProperty(global, 'navigator', { value: { onLine: true, mediaDevices: { async getUserMedia(options) { lastFacing = options.video.facingMode.ideal; assert.equal(options.audio, false); requestCount++; if (denyCamera) throw {name:'NotAllowedError'}; return { getTracks: () => [{ stop() { tracksStopped++; } }] }; } } }, configurable: true });
   const gallery = JSON.parse(fs.readFileSync(path.join(root, 'gallery.json'), 'utf8'));
   const text = JSON.parse(fs.readFileSync(path.join(root, 'saints-text.json'), 'utf8'));
   const net = name => ({ async loadFromUri() { modelLoads.push(name); } });
   const detection = { box: { x: 120, y: 80, width: 150, height: 180 } };
   const windowListeners = {};
-  global.window = { isSecureContext: true, addEventListener(type, listener) { (windowListeners[type] ||= []).push(listener); }, faceapi: {
+  global.window = { isSecureContext: true, top: mode === 'frame' ? {} : undefined, addEventListener(type, listener) { (windowListeners[type] ||= []).push(listener); }, faceapi: {
     tf: { async setBackend() { return true; }, getBackend() { return 'cpu'; }, tensor3d() { return { dispose() {} }; } },
     nets: { tinyFaceDetector: net('tiny'), ssdMobilenetv1: net('ssd'), faceLandmark68Net: net('landmarks'), faceRecognitionNet: net('recognition') },
     SsdMobilenetv1Options: class {},
@@ -71,15 +93,56 @@ async function main() {
     detectAllFaces() { detectionCalls++; return Promise.resolve([detection]); },
     DetectAllFaceLandmarksTask: class {
       constructor(parent) { this.parent = parent; }
-      async withFaceDescriptors() { comparisons++; const faces = await this.parent; return faces.map(face => ({ ...face, descriptor: gallery[0].descriptor })); }
+      async withFaceDescriptors() {
+        comparisons++;
+        const faces = await this.parent;
+        lastDescriptor = Float32Array.from(gallery[0].descriptor);
+        await whenComparing?.();
+        return faces.map(face => ({ ...face, descriptor: lastDescriptor }));
+      }
     }
   } };
   global.requestAnimationFrame = callback => setImmediate(callback);
-  global.Image = class { constructor() { this.naturalWidth = 600; this.naturalHeight = 750; } set src(value) { this._src = value; queueMicrotask(() => this.onload()); } get src() { return this._src; } };
-  global.fetch = async url => ({ ok: true, async json() { return JSON.parse(fs.readFileSync(path.join(root, String(url).replace(/^\.\//, '')), 'utf8')); } });
+  global.Image = class { constructor() { this.naturalWidth = 600; this.naturalHeight = 750; } removeAttribute() {} set src(value) { this._src = value; queueMicrotask(() => this.onload?.()); } get src() { return this._src; } };
+  global.fetch = async (url, opts = {}) => {
+    requests.push(url);
+    assert.equal(opts.method || 'GET', 'GET');
+    assert(!opts.body);
+    assert(['./gallery.json','./saints-text.json','./biography-photos.json'].includes(url));
+    return { ok: true, async json() { return JSON.parse(fs.readFileSync(path.join(root, url), 'utf8')); } };
+  };
   await import(pathToFileURL(path.join(root, 'app.js')));
   for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve));
   assert.equal(gallery.length, 45);
+  const link = 'https://example.test/?lang=pt' + (stand ? '&stand=1' : '');
+  assert.equal(byId('camera-link').value, link);
+  assert.equal(byId('home-link').href, link);
+  assert.equal(requestCount, 0, 'No camera before a visitor action');
+  if (mode === 'frame' || stand) {
+    assert(byId('upload-button').hidden);
+    assert(byId('photo-file').disabled);
+    byId('photo-file').files = [new Blob([fs.readFileSync(path.join(root, gallery[0].image))])];
+    await byId('photo-file').fire('change');
+    assert.equal(comparisons, 0);
+    await byId('camera-start').fire('click');
+    if (mode === 'frame') {
+      assert.equal(requestCount, 0);
+      assert(byId('camera-start').hidden);
+      assert.equal(byId('camera-help-status').dataset.i18n, 'openDirect');
+    } else {
+      assert.equal(requestCount, 1);
+      expire();
+      assert.equal(tracksStopped, 1);
+      await byId('demo-test').fire('click');
+      assert(!byId('results').hidden);
+      expire();
+      assert(byId('results').hidden);
+      assert.equal(byId('result-portrait-caption').textContent, '');
+      assert.equal(byId('camera').srcObject, null);
+    }
+    console.log(JSON.stringify({status:'passed',mode,upload_blocked:true,camera_requests:requestCount}));
+    return;
+  }
   assert.equal((byId('gallery-grid').innerHTML.match(/class="saint-card"/g) || []).length, 45);
   assert(byId('gallery-grid').innerHTML.includes('Inácio de Loyola'));
   const { translate } = await import(pathToFileURL(path.join(root, 'translations.js')));
@@ -156,6 +219,11 @@ async function main() {
   assert.equal(byId('results').hidden, true);
   assert.equal(document.documentElement.dataset.theme,'portugal','Resetting the visitor must preserve the device palette');
   assert.equal(byId('result-story').innerHTML, '');
+  assert.equal(byId('result-portrait-caption').textContent, '');
+  assert.equal(byId('result-portrait').alt, '');
+  assert.equal(byId('biography-content').innerHTML, '');
+  assert.equal(byId('other-matches').innerHTML, '');
+  assert(lastDescriptor.every(v => v === 0));
   await byId('demo-test').fire('click');
   assert.equal(byId('results').hidden, false);
   assert.equal(modelLoads.filter(name => name === 'ssd').length, 1, 'Painted demos load the fallback only when needed');
@@ -174,6 +242,40 @@ async function main() {
   for (const listener of windowListeners['jesuita-native-pause']) listener();
   assert(tracksStopped > stopsBeforePause,'Leaving the native app must stop the camera');
   assert.equal(byId('camera').srcObject,null);
-  console.log(JSON.stringify({ status: 'passed', languages: 5, camera_preserved_on_language_switch: true, photo_discarded_on_result: true, capture_uses_lightweight_detector: true, ssd_loaded_only_for_demo: true, biography_paragraphs_per_result: 2, reset_deletes_photo: true, native_bundled_assets: true, native_pause_stops_camera: true }));
+  await byId('camera-start').fire('click');
+  await byId('camera-flip').fire('click');
+  assert.equal(lastFacing, 'environment');
+  await byId('gallery-link').fire('click');
+  assert.equal(byId('camera').srcObject, null);
+  await byId('camera-start').fire('click');
+  assert.equal(lastFacing, 'user');
+  expire();
+  assert.equal(byId('camera').srcObject, null);
+  await byId('camera-start').fire('click');
+  document.hidden = true;
+  document.dispatchEvent({type:'visibilitychange'});
+  assert.equal(byId('camera').srcObject, null);
+  document.hidden = false;
+  const input = byId('photo-file');
+  input.files = [new Blob(['not a photograph'])];
+  await input.fire('change');
+  assert.equal(byId('station-message').dataset.i18n, 'imageOpenError');
+  assert.equal(byId('camera-start').disabled,false);
+  input.files = [new Blob([fs.readFileSync(path.join(root, gallery[0].image))])];
+  whenComparing = () => byId('camera-cancel').fire('click');
+  await input.fire('change');
+  assert(byId('results').hidden, 'Late results must not reopen a cancelled session');
+  assert(lastDescriptor.every(v => v === 0));
+  whenComparing = undefined;
+  await input.fire('change');
+  assert(!byId('results').hidden);
+  assert(lastDescriptor.every(v => v === 0));
+  assert.equal(input.value,'');
+  expire();
+  assert(byId('results').hidden);
+  assert.equal(byId('result-portrait-caption').textContent, '');
+  assert.equal(delays.size, 0);
+  assert.equal(requests.length, 3);
+  console.log(JSON.stringify({ status: 'passed', idle_camera_stopped:true, fresh_front_camera:true, cancelled_analysis_cleared:true, languages: 5, camera_preserved_on_language_switch: true, photo_discarded_on_result: true, capture_uses_lightweight_detector: true, ssd_loaded_only_for_demo: true, biography_paragraphs_per_result: 2, reset_deletes_photo: true, native_bundled_assets: true, native_pause_stops_camera: true }));
 }
 main().catch(error => { console.error(error.stack); process.exit(1); });
